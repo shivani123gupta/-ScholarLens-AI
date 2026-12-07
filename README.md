@@ -16,7 +16,11 @@ ScholarLens transforms academic PDF documents into structured research briefs th
 - Secure API key configuration
 
 ## Live demo
-Deployment reported working by the developer. Public URL and actual interface screenshots are pending addition.
+[![Launch ScholarLens](https://img.shields.io/badge/Live%20Demo-Launch%20ScholarLens-176b65?style=for-the-badge)](https://qxapp2vcuiitl5ewywavrl8.streamlit.app/)
+
+[Open the research workspace](https://qxapp2vcuiitl5ewywavrl8.streamlit.app/)
+
+Deployment reported working by the developer. Actual interface screenshots are pending addition.
 
 ## Workflow
 Upload PDF → Extract text → Generate structured brief → Review and download.
