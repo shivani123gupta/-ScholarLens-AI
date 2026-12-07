@@ -118,4 +118,4 @@ if 'summary' in st.session_state:
     st.download_button('Download Summary', summary, 'research_summary.md', 'text/markdown')
     st.caption('Automatically generated research brief. Verify findings and page references against the original paper.')
 st.divider()
-st.markdown('<div class="footer">ScholarLens &nbsp; · &nbsp; Built for curious minds and academic research.</div>', unsafe_allow_html=True)
+st.markdown('<div class="footer">ScholarLens &nbsp; · &nbsp; Developed by Shivani Gupta &nbsp; · &nbsp; Built for academic research.</div>', unsafe_allow_html=True)
