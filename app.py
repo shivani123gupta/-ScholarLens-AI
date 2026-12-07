@@ -3,7 +3,7 @@ import json
 import pymupdf
 import streamlit as st
 from google import genai
-from google.genai import types
+from google.genai import types, errors
 
 st.set_page_config(page_title='ScholarLens AI', page_icon='📚', layout='wide')
 st.title('📚 ScholarLens AI')
@@ -14,10 +14,15 @@ try:
 except Exception:
     key = ''
 key = key or os.getenv('GEMINI_API_KEY', '')
-model = os.getenv('GEMINI_MODEL', 'gemini-2.5-flash')
+try:
+    model = st.secrets.get('GEMINI_MODEL', os.getenv('GEMINI_MODEL', 'gemini-2.5-flash'))
+except Exception:
+    model = os.getenv('GEMINI_MODEL', 'gemini-2.5-flash')
 if not key:
     key = st.sidebar.text_input('Gemini API key', type='password')
     st.sidebar.caption('Your key is used for this session only.')
+key = key.strip()
+st.sidebar.caption('AI model: '+model)
 file = st.file_uploader('Upload research paper (PDF, up to 20 MB)', type=['pdf'])
 st.caption('Only upload papers you are authorized to share. Extracted text is sent to Google Gemini when you generate a summary.')
 fields = ['Paper Overview', 'Research Objectives', 'Methodology', 'Key Findings', 'Research Gaps', 'Future Scope']
@@ -45,10 +50,25 @@ if file and st.button('✨ Generate AI Summary', type='primary', use_container_w
                     raise ValueError('Unexpected AI response. Please retry.')
                 st.session_state['summary'] = {f:data[f] for f in fields}
                 st.session_state['filename'] = file.name
+        except errors.APIError as e:
+            code = getattr(e, 'code', None)
+            status = getattr(e, 'status', '')
+            messages = {
+                400: 'Invalid API request or API key. Verify your Gemini key and model configuration.',
+                401: 'Authentication failed. Replace your Gemini API key.',
+                403: 'Permission denied. Check API key restrictions and Gemini API access.',
+                404: 'Model unavailable. Configure GEMINI_MODEL with a model supported by your account.',
+                429: 'API quota or rate limit exceeded. Check Google AI Studio usage and billing.',
+                500: 'Gemini server error. Retry later.',
+                503: 'Gemini temporarily unavailable. Retry later.'
+            }
+            st.error(f'Gemini API error ({code}): '+messages.get(code, 'Check your Gemini configuration.'))
+        except json.JSONDecodeError:
+            st.error('Gemini returned an invalid JSON response. Please retry.')
         except ValueError as e:
-            st.error(str(e))
-        except Exception:
-            st.error('Could not process the paper. Check the PDF, API key, model availability and quota, then retry.')
+            st.error(str(e).replace(key, '[REDACTED]') if key else str(e))
+        except Exception as e:
+            st.error('Processing failed: '+type(e).__name__+'. Check PDF format and connectivity.')
 if 'summary' in st.session_state:
     st.subheader('Research Insights')
     st.caption('Source: '+st.session_state['filename'])
