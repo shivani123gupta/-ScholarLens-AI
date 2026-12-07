@@ -1,5 +1,31 @@
-# ScholarLens AI
-A one-page research paper summarizer using Streamlit, PyMuPDF and Google Gemini.
+![ScholarLens project banner](assets/thumbnail.svg)
+
+# ScholarLens — Research Workspace
+
+![Python](https://img.shields.io/badge/Python-3.11-blue) ![Streamlit](https://img.shields.io/badge/Streamlit-Web%20App-red) ![License](https://img.shields.io/badge/Status-Prototype-teal)
+
+ScholarLens transforms academic PDF documents into structured research briefs through a clean, single-page interface.
+
+**Developer:** [Shivani Gupta](https://github.com/shivani123gupta)
+
+## Features
+- PDF upload and text extraction
+- Six structured sections: overview, objectives, methodology, findings, gaps and future scope
+- Downloadable Markdown summary
+- Automatic retry for temporary service failures
+- Secure API key configuration
+
+## Live demo
+Deployment reported working by the developer. Public URL and actual interface screenshots are pending addition.
+
+## Workflow
+Upload PDF → Extract text → Generate structured brief → Review and download.
+
+## Technology
+Python, Streamlit, PyMuPDF, Google Gemini API.
+
+## Validation
+See [testing checklist](TESTING.md). Initial successful use reported; broader document-level accuracy testing is pending.
 
 ## Run locally
 Python 3.11 recommended.
