@@ -6,10 +6,36 @@ import streamlit as st
 from google import genai
 from google.genai import types, errors
 
-st.set_page_config(page_title='ScholarLens AI', page_icon='📚', layout='wide')
-st.title('📚 ScholarLens AI')
-st.caption('Understand research papers in minutes, not hours.')
-st.markdown('Upload an academic PDF to generate structured research insights.')
+st.set_page_config(page_title='ScholarLens | Research workspace', page_icon='📚', layout='wide')
+st.markdown("""
+<style>
+.stApp {background:#f5f7fa;color:#17263a;}
+[data-testid="stHeader"] {background:transparent;}
+[data-testid="stMainBlockContainer"] {max-width:1080px;padding-top:2rem;padding-bottom:3rem;}
+[data-testid="stSidebar"] {background:#eaf0f6;}
+.stApp h1,.stApp h2,.stApp h3,.stApp h4 {color:#17263a;}
+.stApp p,.stApp label {color:#34465b;}
+.brand {font-size:23px;font-weight:800;letter-spacing:-1px;color:#173c49;}
+.brand small {font-size:11px;letter-spacing:2px;color:#52717a;margin-left:14px;}
+.hero {background:linear-gradient(115deg,#123743,#205b61);border-radius:20px;padding:44px 38px;margin:24px 0 28px;color:white;}
+.hero h1 {font-size:clamp(30px,5vw,48px);line-height:1.12;color:white;margin:12px 0;}
+.hero p {color:#dcecef;font-size:17px;max-width:650px;margin-bottom:0;}
+.eyebrow {font-size:11px;letter-spacing:2px;font-weight:700;color:#a6ded5;}
+.steps {display:flex;flex-wrap:wrap;gap:18px;margin:0 0 25px;color:#365665;font-size:13px;}
+.steps span {flex:1;min-width:140px;background:white;border:1px solid #e0e8ed;border-radius:12px;padding:15px;}
+[data-testid="stFileUploaderDropzone"] {background:white;border:1px dashed #9ab4bc;border-radius:14px;padding:24px;}
+[data-testid="stFileUploaderDropzone"] * {color:#34465b;}
+[data-testid="stFileUploaderDropzone"] button {background:#edf4f5;color:#173c49;border:1px solid #9ab4bc;}
+[data-testid="stButton"] button[kind="primary"] {background:#176b65;border:0;color:white;border-radius:10px;min-height:48px;font-weight:600;}
+[data-testid="stButton"] button[kind="primary"] p {color:white;}
+[data-testid="stVerticalBlockBorderWrapper"] {background:white;border-radius:14px;}
+.footer {border-top:1px solid #dce4ea;margin-top:40px;padding-top:18px;color:#627483;font-size:12px;}
+</style>
+<div class="brand">ScholarLens <small>RESEARCH WORKSPACE</small></div>
+<div class="hero"><div class="eyebrow">READ · UNDERSTAND · EXPLORE</div><h1>Research, made clearer.</h1><p>Turn complex academic papers into organized, actionable insights. Spend less time searching through pages and more time understanding the research.</p></div>
+<div class="steps"><span><b>01</b> &nbsp; Upload a paper</span><span><b>02</b> &nbsp; Explore key insights</span><span><b>03</b> &nbsp; Save your summary</span></div>
+""", unsafe_allow_html=True)
+st.subheader('Your research paper')
 try:
     key = st.secrets.get('GEMINI_API_KEY', '')
 except Exception:
@@ -20,14 +46,16 @@ try:
 except Exception:
     model = os.getenv('GEMINI_MODEL', 'gemini-2.5-flash')
 if not key:
-    key = st.sidebar.text_input('Gemini API key', type='password')
-    st.sidebar.caption('Your key is used for this session only.')
+    key = st.sidebar.text_input('Access key', type='password')
+    st.sidebar.caption('Required only when the workspace has no configured access key.')
 key = key.strip()
-st.sidebar.caption('AI model: '+model)
+
 file = st.file_uploader('Upload research paper (PDF, up to 20 MB)', type=['pdf'])
-st.caption('Only upload papers you are authorized to share. Extracted text is sent to Google Gemini when you generate a summary.')
+st.caption('PDF only · Up to 20 MB · Text-based documents')
+with st.expander('Privacy and document handling'):
+    st.write('Only upload documents you are authorized to share. Extracted text is sent to Google Gemini to generate the research brief.')
 fields = ['Paper Overview', 'Research Objectives', 'Methodology', 'Key Findings', 'Research Gaps', 'Future Scope']
-if file and st.button('✨ Generate AI Summary', type='primary', use_container_width=True):
+if file and st.button('Generate research summary', type='primary', use_container_width=True):
     st.session_state.pop('summary', None)
     if not key:
         st.error('Configure a Gemini API key first.')
@@ -78,7 +106,7 @@ if file and st.button('✨ Generate AI Summary', type='primary', use_container_w
         except Exception as e:
             st.error('Processing failed: '+type(e).__name__+'. Check PDF format and connectivity.')
 if 'summary' in st.session_state:
-    st.subheader('Research Insights')
+    st.subheader('Research brief')
     st.caption('Source: '+st.session_state['filename'])
     data = st.session_state['summary']
     for i in range(0, len(fields), 2):
@@ -88,6 +116,6 @@ if 'summary' in st.session_state:
                 st.write(data[field])
     summary = '# ScholarLens AI — Research Summary\n\nSource: '+st.session_state['filename']+'\n\n'+'\n\n'.join('## '+f+'\n'+data[f] for f in fields)
     st.download_button('Download Summary', summary, 'research_summary.md', 'text/markdown')
-    st.warning('AI-generated summary: verify findings and page references against the original paper.')
+    st.caption('Automatically generated research brief. Verify findings and page references against the original paper.')
 st.divider()
-st.caption('ScholarLens AI | Academic research assistant')
+st.markdown('<div class="footer">ScholarLens &nbsp; · &nbsp; Built for curious minds and academic research.</div>', unsafe_allow_html=True)
